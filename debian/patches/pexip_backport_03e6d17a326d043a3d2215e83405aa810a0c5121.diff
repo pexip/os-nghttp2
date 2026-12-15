@@ -1,0 +1,31 @@
+commit 03e6d17a326d043a3d2215e83405aa810a0c5121
+Author: Alexander Gerasimov <alexander.gerasimov@codeit.pro>
+Date:   Sun Apr 12 03:04:57 2026 +0300
+
+    OpenSSL 4.0.0 beta1 fix
+
+--- nghttp2.orig/src/shrpx_tls.cc
++++ nghttp2/src/shrpx_tls.cc
+@@ -1805,11 +1805,11 @@ int verify_numeric_hostname(X509 *cert,
+         continue;
+       }
+ 
+-      auto ip_addr = altname->d.iPAddress->data;
++      auto ip_addr = ASN1_STRING_get0_data(altname->d.iPAddress);
+       if (!ip_addr) {
+         continue;
+       }
+-      size_t ip_addrlen = altname->d.iPAddress->length;
++      auto ip_addrlen = static_cast<size_t>(ASN1_STRING_length(altname->d.iPAddress));
+ 
+       ip_found = true;
+       if (saddrlen == ip_addrlen && memcmp(saddr, ip_addr, ip_addrlen) == 0) {
+@@ -2507,7 +2507,7 @@ ssize_t get_x509_fingerprint(uint8_t *ds
+ }
+ 
+ namespace {
+-StringRef get_x509_name(BlockAllocator &balloc, X509_NAME *nm) {
++StringRef get_x509_name(BlockAllocator &balloc, const X509_NAME *nm) {
+   auto b = BIO_new(BIO_s_mem());
+   if (!b) {
+     return StringRef{};

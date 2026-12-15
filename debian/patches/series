@@ -4,3 +4,4 @@ lp-2104171-avoid-rubydomain-namespace.patch
 CVE-2026-27135.patch
 CVE-2026-27135-test.patch
 CVE-2026-58055.patch
+pexip_backport_03e6d17a326d043a3d2215e83405aa810a0c5121.diff
